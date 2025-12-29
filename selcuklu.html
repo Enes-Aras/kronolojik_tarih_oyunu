@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Selçuklu Tarihi - Puanlı Oyun Modu</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/vis/4.21.0/vis.min.css" rel="stylesheet" type="text/css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vis/4.21.0/vis.min.js"></script>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leader-line/1.0.7/leader-line.min.js"></script>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mobile-drag-drop@2.3.0-rc.2/default.css">
+    <script src="https://cdn.jsdelivr.net/npm/mobile-drag-drop@2.3.0-rc.2/index.min.js"></script>
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: #f4e4bc; 
+            background-image: url("https://www.transparenttextures.com/patterns/aged-paper.png");
+            font-family: 'Crimson Text', serif;
+            color: #2c1e12;
+            padding: 15px;
+            min-height: 100vh;
+        }
+
+        /* --- SKOR TABLOSU --- */
+        .hud-panel {
+            background: #3e2723; color: #f4e4bc; padding: 15px; border-radius: 8px;
+            border: 2px solid #8b4513; display: flex; justify-content: center;
+            align-items: center; gap: 20px; margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3); flex-wrap: wrap;
+        }
+
+        .hud-box {
+            font-family: 'Cinzel', serif; font-size: 1.2rem;
+            border-right: 1px solid #8b4513; padding-right: 20px;
+        }
+        .hud-box:last-child { border: none; }
+
+        .hud-btn {
+            padding: 10px 20px; font-family: 'Cinzel', serif; font-weight: bold;
+            border: none; border-radius: 4px; cursor: pointer; transition: 0.2s;
+        }
+
+        .btn-start { background-color: #2e7d32; color: white; }
+        .btn-start:hover { background-color: #1b5e20; }
+
+        .btn-stop { background-color: #c62828; color: white; display: none; }
+        .btn-stop:hover { background-color: #b71c1c; }
+
+        .btn-restart { background-color: #fbc02d; color: #3e2723; }
+        .btn-restart:hover { background-color: #f9a825; }
+
+        .home {
+            display:inline-block; width: auto; height: auto; text-decoration: none;
+            background: #5d4037; color: #f4e4bc; border: 2px solid #3e2723;
+            padding: 5px 10px; font-family: 'Cinzel', serif; cursor: pointer;
+            border-radius: 4px; transition: 0.2s; font-size: 0.9rem; margin-bottom: 10px;
+        }
+        .home:hover { background: #8b4513; transform: translateY(-2px); }
+
+        header { background: transparent; text-align: center; margin-bottom: 10px; }
+        header h1 { font-family: 'Cinzel', serif; color: #632a0d; font-size: 2rem; text-shadow: 1px 1px 2px rgba(0,0,0,0.2); margin-bottom: 5px; }
+
+        .game-area { display: flex; gap: 20px; height: calc(100vh - 250px); }
+
+        #sidebar {
+            width: 25%; background: #e8dcc5; border: 2px solid #8b4513;
+            border-radius: 8px; padding: 15px; overflow-y: auto;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.1); position: relative;
+        }
+
+        #sidebar-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7); z-index: 10; display: flex;
+            justify-content: center; align-items: center; color: white;
+            font-family: 'Cinzel', serif; text-align: center; font-size: 1.2rem;
+            border-radius: 6px;
+        }
+
+        #sidebar h3 {
+            font-family: 'Cinzel', serif; color: #3e2723; text-align: center;
+            border-bottom: 1px solid #8b4513; padding-bottom: 10px; margin-bottom: 15px; font-size: 1.2rem;
+        }
+
+        .draggable-item {
+            background: #fff8e1; border: 1px solid #d7ccc8; border-left: 5px solid #8b4513;
+            padding: 10px; margin-bottom: 10px; border-radius: 4px; cursor: grab;
+            font-weight: bold; font-size: 1rem; box-shadow: 2px 2px 5px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+        .draggable-item:hover { transform: scale(1.02); background: #ffffff; border-color: #5d4037; }
+
+        #timeline-wrapper { width: 75%; display: flex; flex-direction: column; gap: 10px; }
+        #timeline-container {
+            background: #fff8e1; border: 2px solid #8b4513; border-radius: 8px;
+            padding: 10px; flex-grow: 1; position: relative; box-shadow: 5px 5px 15px rgba(0,0,0,0.1);
+        }
+
+        #timeline { height: 100%; border: none; }
+        .vis-timeline { border: none; font-family: 'Cinzel', serif; }
+        .vis-time-axis .vis-text { color: #5d4037; }
+        .vis-time-axis .vis-grid.vis-minor { border-color: #d7ccc8; }
+
+        .vis-item {
+            font-family: 'Crimson Text', serif; font-size: 13px; border-radius: 3px;
+            border-width: 2px; box-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .vis-item.dogru-yer { background-color: #2e7d32 !important; border-color: #1b5e20 !important; color: #fff8e1; }
+        .vis-item.yanlis-yer { background-color: #c62828 !important; border-color: #b71c1c !important; color: #fff8e1; }
+
+        .timeline-controls {
+            display: flex; justify-content: center; gap: 10px;
+            background: rgba(139, 69, 19, 0.1); padding: 10px; border-radius: 8px; border: 1px dashed #8b4513;
+        }
+
+        .ctrl-btn {
+            background: #5d4037; color: #f4e4bc; border: 2px solid #3e2723;
+            padding: 8px 15px; font-family: 'Cinzel', serif; cursor: pointer;
+            border-radius: 4px; transition: 0.2s;
+        }
+        .ctrl-btn:hover { background: #8b4513; transform: translateY(-2px); }
+
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(44, 30, 18, 0.9); z-index: 10000; justify-content: center; align-items: center;
+        }
+        .modal-overlay.active { display: flex; }
+
+        .modal-content {
+            background: #fff8e1; border: 4px double #8b4513; border-radius: 8px;
+            padding: 0; max-width: 600px; width: 90%; position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); max-height: 85vh; overflow-y: auto;
+        }
+
+        .modal-header {
+            background: #5d4037; color: #f4e4bc; padding: 15px;
+            display: flex; justify-content: space-between; align-items: center; font-family: 'Cinzel', serif;
+        }
+        
+        .close-btn { 
+            background: none; border: none; color: #f4e4bc; font-size: 24px; cursor: pointer; transition: transform 0.2s;
+        }
+        .close-btn:hover { transform: rotate(90deg); }
+
+        .modal-body { padding: 20px; font-size: 1.1rem; }
+
+        .image-frame {
+            width: 100%; margin-bottom: 20px; border: 4px solid #8b4513;
+            border-radius: 8px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            background: #3e2723; position: relative;
+        }
+        .image-frame::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            border: 2px solid #d4af37; border-radius: 4px; margin: 6px; pointer-events: none;
+        }
+        .image-frame img {
+            width: 100%; height: 250px; object-fit: cover; display: block; filter: sepia(20%) contrast(1.1);
+        }
+        .image-caption {
+            background: rgba(139, 69, 19, 0.9); color: #f4e4bc; padding: 8px 12px;
+            text-align: center; font-family: 'Cinzel', serif; font-size: 0.9rem;
+            position: absolute; bottom: 0; left: 0; right: 0;
+        }
+
+        .date-box { background: #e8dcc5; border: 1px solid #8b4513; padding: 10px; margin-bottom: 20px; text-align: center; font-family: 'Cinzel', serif; }
+        .details-section h4 { color: #8b4513; border-bottom: 2px solid #8b4513; display: inline-block; margin-bottom: 10px; }
+        .details-list { list-style: none; padding: 0; }
+        .details-list li { position: relative; padding-left: 25px; margin-bottom: 8px; color: #3e2723; }
+        .details-list li::before { content: '⚔️'; position: absolute; left: 0; top: 2px; font-size: 0.8em; }
+        .blur-efekt { filter: blur(4px); background: #a1887f; color: transparent; user-select: none; padding: 2px 8px; border-radius: 4px; }
+        
+        .btn-ipucu { 
+            background: #d84315; color: white; border: none; padding: 10px 15px; 
+            cursor: pointer; border-radius: 4px; font-family: 'Cinzel', serif; 
+            margin-top: 10px; font-weight: bold; transition: 0.2s;
+        }
+        .btn-ipucu:hover { background: #bf360c; }
+
+        .leader-line { z-index: 9000 !important; }
+
+        /* --- GAME OVER EKRANI --- */
+        .game-over-content { text-align: center; border-color: #d84315; }
+        .game-over-header {
+            font-size: 2.5rem; color: #c62828; font-family: 'Cinzel', serif;
+            margin-bottom: 20px; text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+        .score-summary {
+            background: #e8dcc5; padding: 20px; border-radius: 8px;
+            border: 1px solid #8b4513; margin-bottom: 20px;
+        }
+        .score-row { font-size: 1.5rem; margin: 10px 0; color: #3e2723; font-family: 'Cinzel', serif; }
+        .final-score-val { color: #2e7d32; font-weight: bold; font-size: 2rem; }
+        .game-over-btns { display: flex; gap: 15px; justify-content: center; }
+        .btn-big { padding: 12px 25px; font-size: 1.1rem; }
+
+        @media (max-width: 768px) {
+            .game-area { flex-direction: column; height: auto; }
+            #sidebar { width: 100%; height: 250px; margin-bottom: 10px; }
+            #timeline-wrapper { width: 100%; height: 400px; }
+            header h1 { font-size: 1.6rem; }
+            .timeline-controls { flex-wrap: wrap; }
+            .ctrl-btn { flex: 1 1 40%; font-size: 0.8rem; }
+            .image-frame img { height: 200px; }
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="home">⬅️ Anasayfa</a>
+
+    <header>
+        <h1>⚔️ Selçuklu Tarihi Kronolojisi</h1>
+    </header>
+
+    <div class="hud-panel">
+        <div class="hud-box">
+            ⏱️ Süre: <span id="timerDisplay">00:00</span>
+        </div>
+        <div class="hud-box">
+            🏆 Puan: <span id="scoreDisplay">0</span>
+        </div>
+        <button id="btnStart" class="hud-btn btn-start" onclick="toggleGame(true)">▶️ OYUNU BAŞLAT</button>
+        <button id="btnStop" class="hud-btn btn-stop" onclick="toggleGame(false)">🏁 BİTİR</button>
+        <button id="btnRestart" class="hud-btn btn-restart" onclick="resetGame()">🔄 YENİDEN BAŞLA</button>
+    </div>
+
+    <div class="game-area">
+        <div id="sidebar">
+            <div id="sidebar-overlay">
+                <span>Başla Butonuna<br>Basınız</span>
+            </div>
+            
+            <h3>📜 Olay Havuzu</h3>
+            <div id="events-pool"></div>
+            <div style="text-align:center; font-size:0.8rem; color:#8b4513; margin-top:10px; opacity:0.8;">
+                (Sürükleyip timeline'a bırakın)
+            </div>
+        </div>
+
+        <div id="timeline-wrapper">
+            <div id="timeline-container">
+                <div id="timeline"></div>
+            </div>
+            <div class="timeline-controls">
+                <button class="ctrl-btn" onclick="move(-0.2)">⬅️ Geri</button>
+                <button class="ctrl-btn" onclick="zoom(0.4)">➖ Uzaklaş</button>
+                <button class="ctrl-btn" onclick="fitAll()">🌍 Tüm Tarih</button>
+                <button class="ctrl-btn" onclick="zoom(-0.4)">➕ Yaklaş</button>
+                <button class="ctrl-btn" onclick="move(0.2)">İleri ➡️</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Başlık</h2>
+                <button class="close-btn" id="closeBtn">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="image-frame" id="imageFrame">
+                    <img id="modalImage" src="" alt="Tarihsel Görsel">
+                    <div class="image-caption" id="imageCaption"></div>
+                </div>
+                <div class="date-box" id="modalDateContainer"></div>
+                <div class="details-section">
+                    <h4>📝 Tarihsel Kayıtlar</h4>
+                    <ul class="details-list" id="modalDetailsList"></ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="gameOverModal">
+        <div class="modal-content game-over-content">
+            <div class="modal-body">
+                <div class="game-over-header">🏁 OYUN SONA ERDİ</div>
+                <div class="score-summary">
+                    <div class="score-row">Toplam Puan: <span id="endScore" class="final-score-val">0</span></div>
+                    <div class="score-row">Geçen Süre: <span id="endTime">00:00</span></div>
+                </div>
+                <div class="game-over-btns">
+                    <button class="hud-btn btn-restart btn-big" onclick="resetGame()">🔄 Yeniden Oyna</button>
+                    <a href="index.html" class="hud-btn btn-start btn-big" style="text-decoration:none;">🏠 Anasayfa</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        MobileDragDrop.polyfill({ dragImageCenterOnTouch: true });
+
+        // --- OYUN DEĞİŞKENLERİ ---
+        let gameActive = false;
+        let score = 0;
+        let seconds = 0;
+        let timerInterval = null;
+        
+        const scoredItems = new Set(); 
+        const lockedItems = new Set();
+
+        const eventPoolData = [
+            {
+                id: 1, baseContent: 'Dandanakan Savaşı', realDate: '1040-05-23', relatedTo: null, 
+                imageUrl: 'resimler/selcuklu/dandanakan.jpg', 
+                imageCaption: 'Büyük Selçuklu Devleti\'nin kuruluşu',
+                details: ["Selçuklular ile Gazneliler arasında yapıldı.", "Gazneliler yıkılış sürecine girdi."]
+            },
+            {
+                id: 2, baseContent: 'Pasinler Savaşı', realDate: '1048-09-18', relatedTo: 1, 
+                imageUrl: 'resimler/selcuklu/pasinler.jpg', imageCaption: 'Bizans ile yapılan ilk büyük savaş',
+                details: ["Selçuklular ile Bizans arasındaki ilk savaştır.", "Anadolu'ya yapılan Türk akınları hız kazandı."]
+            },
+            {
+                id: 3, baseContent: 'Malazgirt Zaferi', realDate: '1071-08-26', relatedTo: 2, 
+                imageUrl: '#', imageCaption: 'Sultan Alparslan ve Romen Diyojen',
+                details: ["Anadolu'nun kapıları Türklere kesin olarak açıldı.", "Türkiye Tarihi başladı."]
+            },
+            {
+                id: 4, baseContent: 'İznik\'in Fethi (Kuruluş)', realDate: '1075-01-01', relatedTo: 3, 
+                imageUrl: '#', imageCaption: 'Kutalmışoğlu Süleyman Şah',
+                details: ["Türkiye (Anadolu) Selçuklu Devleti kuruldu.", "İznik başkent yapıldı."]
+            },
+            {
+                id: 5, baseContent: 'I. Haçlı Seferi (Başkent Konya)', realDate: '1097-07-01', relatedTo: 4, 
+                imageUrl: '#', imageCaption: 'Haçlı ordularının Anadolu\'ya girişi',
+                details: ["Haçlıların İznik'i alması üzerine başkent Konya'ya taşındı.", "Anadolu'da siyasi birlik bozuldu."]
+            },
+            {
+                id: 6, baseContent: 'Miryokefalon Zaferi', realDate: '1176-09-17', relatedTo: 5, 
+                imageUrl: '#', imageCaption: 'II. Kılıç Arslan\'ın büyük zaferi',
+                details: ["Anadolu'nun Türk yurdu olduğu kesinleşti.", "Bizans savunmaya geçti."]
+            },
+            {
+                id: 7, baseContent: 'Antalya\'nın Fethi', realDate: '1207-03-05', relatedTo: 6, 
+                imageUrl: '#', imageCaption: 'Akdeniz\'e açılan kapı',
+                details: ["Gıyaseddin Keyhüsrev tarafından alındı.", "Selçuklular denizciliğe başladı."]
+            },
+            {
+                id: 8, baseContent: 'Yassıçemen Savaşı', realDate: '1230-08-10', relatedTo: 7, 
+                imageUrl: '#', imageCaption: 'Harzemşahlar ile mücadele',
+                details: ["Harzemşahlar Devleti yıkıldı.", "Selçuklu ile Moğollar arasındaki tampon bölge kalktı."]
+            },
+            {
+                id: 9, baseContent: 'Babai Ayaklanması', realDate: '1240-01-01', relatedTo: 8, 
+                imageUrl: '#', imageCaption: 'Devleti zayıflatan büyük isyan',
+                details: ["Baba İshak liderliğinde çıkan Türkmen isyanı.", "Devletin askeri gücü zayıfladı."]
+            },
+            {
+                id: 10, baseContent: 'Kösedağ Savaşı', realDate: '1243-06-26', relatedTo: 9, 
+                imageUrl: '#', imageCaption: 'Moğol İlhanlılar ile yenilgi',
+                details: ["Anadolu Selçuklu Devleti Moğollara yenildi.", "Devlet yıkılış sürecine girdi."]
+            }
+        ];
+
+        // --- OYUN KONTROL ---
+        function toggleGame(status) {
+            gameActive = status;
+            const btnStart = document.getElementById('btnStart');
+            const btnStop = document.getElementById('btnStop');
+            const overlay = document.getElementById('sidebar-overlay');
+
+            if (gameActive) {
+                btnStart.style.display = 'none';
+                btnStop.style.display = 'inline-block';
+                overlay.style.display = 'none';
+                startTimer();
+                score = 0;
+                scoredItems.clear();
+                lockedItems.clear(); 
+                updateScoreDisplay();
+                items.clear();
+                renderSidebar(); 
+            } else {
+                btnStart.style.display = 'inline-block';
+                btnStop.style.display = 'none';
+                overlay.style.display = 'flex';
+                stopTimer();
+                
+                document.getElementById('endScore').innerText = score;
+                document.getElementById('endTime').innerText = formatTime(seconds);
+                document.getElementById('gameOverModal').classList.add('active');
+            }
+        }
+
+        function resetGame() {
+            stopTimer();
+            gameActive = false;
+            score = 0;
+            seconds = 0;
+            scoredItems.clear();
+            lockedItems.clear();
+
+            document.getElementById('timerDisplay').innerText = "00:00";
+            updateScoreDisplay();
+            
+            document.getElementById('btnStart').style.display = 'inline-block';
+            document.getElementById('btnStop').style.display = 'none';
+            document.getElementById('sidebar-overlay').style.display = 'flex';
+            document.getElementById('gameOverModal').classList.remove('active');
+
+            items.clear();
+            const poolContainer = document.getElementById('events-pool');
+            poolContainer.innerHTML = '';
+            renderSidebar();
+        }
+
+        function startTimer() {
+            if(timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                seconds++;
+                document.getElementById('timerDisplay').innerText = formatTime(seconds);
+            }, 1000);
+        }
+
+        function stopTimer() {
+            clearInterval(timerInterval);
+        }
+
+        function formatTime(sec) {
+            const m = Math.floor(sec / 60).toString().padStart(2, '0');
+            const s = (sec % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function updateScore(points) {
+            score += points;
+            updateScoreDisplay();
+        }
+
+        function updateScoreDisplay() {
+            const scoreEl = document.getElementById('scoreDisplay');
+            scoreEl.innerText = score;
+            scoreEl.style.color = score >= 0 ? '#4caf50' : '#f44336';
+        }
+
+        // --- VIS.JS ---
+        const poolContainer = document.getElementById('events-pool');
+        function createSidebarItem(item) {
+            if (document.querySelector(`.draggable-item[data-id="${item.id}"]`)) return;
+            const div = document.createElement('div');
+            div.className = 'draggable-item';
+            div.textContent = item.baseContent;
+            div.draggable = true;
+            div.dataset.id = item.id;
+            div.dataset.json = JSON.stringify(item);
+            div.addEventListener('dragstart', (e) => {
+                if(!gameActive) { e.preventDefault(); return; }
+                e.dataTransfer.setData('text/plain', e.target.dataset.json);
+                e.target.classList.add('dragging');
+            });
+            div.addEventListener('dragend', (e) => e.target.classList.remove('dragging'));
+            poolContainer.appendChild(div);
+        }
+
+        function renderSidebar() {
+            poolContainer.innerHTML = '';
+            eventPoolData.forEach(item => createSidebarItem(item));
+        }
+        renderSidebar();
+
+        const items = new vis.DataSet([]);
+        const container = document.getElementById('timeline');
+        
+        // SELÇUKLU İÇİN AYARLAR
+        const options = {
+            width: '100%', height: '100%', 
+            min: '0950-01-01', 
+            max: '1350-01-01',  
+            zoomMin: 1000 * 60 * 60 * 24 * 365 * 10,
+            zoomMax: 1000 * 60 * 60 * 24 * 365 * 400,
+            start: '1040-01-01', 
+            end: '1250-01-01',
+            editable: { add: false, updateTime: true, remove: true },
+            onMove: function (item, callback) {
+                const updatedItem = checkPositionAndStyle(item); 
+                callback(updatedItem); 
+                setTimeout(drawLines, 50); 
+            }
+        };
+
+        const timeline = new vis.Timeline(container, items, options);
+
+        const timelineDOM = document.getElementById('timeline-container');
+        timelineDOM.addEventListener('dragover', (e) => e.preventDefault());
+
+        timelineDOM.addEventListener('drop', (e) => {
+            e.preventDefault();
+            if(!gameActive) return;
+
+            const props = timeline.getEventProperties(e);
+            const dataRaw = e.dataTransfer.getData('text/plain');
+            if (!dataRaw) return;
+            const dataObj = JSON.parse(dataRaw);
+            const dropDate = props.time;
+
+            const existing = items.get(dataObj.id);
+            
+            let tempItem = {
+                id: dataObj.id,
+                content: dataObj.baseContent,
+                baseContent: dataObj.baseContent,
+                start: dropDate,
+                realDate: dataObj.realDate,
+                relatedTo: dataObj.relatedTo,
+                details: dataObj.details,
+                imageUrl: dataObj.imageUrl,
+                imageCaption: dataObj.imageCaption
+            };
+
+            tempItem = checkPositionAndStyle(tempItem);
+
+            const isCorrect = tempItem.className.includes('dogru-yer');
+            const itemId = tempItem.id;
+
+            if (isCorrect) {
+                if (!lockedItems.has(itemId) && !scoredItems.has(itemId)) {
+                    updateScore(100);
+                    scoredItems.add(itemId);
+                } 
+            } else {
+                if (scoredItems.has(itemId)) {
+                    updateScore(-100);
+                    scoredItems.delete(itemId);
+                }
+            }
+
+            if (existing) {
+                items.update({ id: dataObj.id, start: dropDate, className: tempItem.className, content: tempItem.content });
+            } else {
+                items.add(tempItem);
+                const sidebarItem = document.querySelector(`.draggable-item[data-id="${dataObj.id}"]`);
+                if (sidebarItem) sidebarItem.remove();
+            }
+            setTimeout(drawLines, 200);
+        });
+
+        items.on('remove', function (event, properties) {
+            properties.items.forEach(id => {
+                const originalItem = eventPoolData.find(e => e.id == id);
+                if (originalItem) createSidebarItem(originalItem);
+                if (scoredItems.has(id)) {
+                    updateScore(-100); 
+                    scoredItems.delete(id);
+                }
+            });
+            setTimeout(drawLines, 50);
+        });
+
+        function checkPositionAndStyle(item) {
+            const currentYear = new Date(item.start).getFullYear();
+            let realYear;
+            if (typeof item.realDate === 'string' && item.realDate.startsWith('-')) {
+                const parts = item.realDate.split('-');
+                realYear = -1 * parseInt(parts[1]); 
+            } else {
+                realYear = new Date(item.realDate).getFullYear();
+            }
+
+            const diff = Math.abs(currentYear - realYear);
+            const isCorrect = diff <= 10;
+
+            let displayName = item.baseContent || item.content.replace(' ✅', '').replace(' ❌', '');
+
+            if (isCorrect) {
+                item.content = displayName + ' ✅';
+                item.className = 'dogru-yer';
+            } else {
+                item.content = displayName + ' ❌';
+                item.className = 'yanlis-yer';
+            }
+            return item;
+        }
+
+        let lines = [];
+        function drawLines() {
+            lines.forEach(l => l.remove()); lines = [];
+            items.get().forEach(item => {
+                if(item.relatedTo && items.get(item.relatedTo)) {
+                    const el1 = container.querySelector(`.vis-item[data-id="${item.id}"]`);
+                    const el2 = container.querySelector(`.vis-item[data-id="${item.relatedTo}"]`);
+                    if(el1 && el2) lines.push(new LeaderLine(el1, el2, { color: '#8b4513', size: 2, path: 'arc', startPlug: 'disc', endPlug: 'arrow2', dash: { animation: true } }));
+                }
+            });
+        }
+        timeline.on('rangechange', () => lines.forEach(l => l.position()));
+
+        const modal = document.getElementById('modalOverlay');
+        const closeBtn = document.getElementById('closeBtn');
+        const modalDateContainer = document.getElementById('modalDateContainer');
+        const modalDetailsList = document.getElementById('modalDetailsList');
+        const modalImage = document.getElementById('modalImage');
+        const imageCaption = document.getElementById('imageCaption');
+
+        timeline.on('click', function(properties) {
+            if (properties.item) {
+                const item = items.get(properties.item);
+                showGamePopup(item);
+            }
+        });
+
+        function showGamePopup(item) {
+            document.getElementById('modalTitle').textContent = item.baseContent;
+
+            if (item.imageUrl && item.imageUrl !== '#') {
+                modalImage.src = item.imageUrl;
+                imageCaption.textContent = item.imageCaption || item.baseContent;
+                document.getElementById('imageFrame').style.display = 'block';
+            } else {
+                document.getElementById('imageFrame').style.display = 'none';
+            }
+
+            const currentYear = new Date(item.start).getFullYear();
+            const realYear = new Date(item.realDate).getFullYear();
+            const diff = Math.abs(currentYear - realYear);
+            const isCorrect = diff <= 10;
+
+            const modalDate = document.getElementById('modalDateContainer');
+            if (isCorrect) {
+                modalDate.innerHTML = `<span style="color:green; font-weight:bold; font-size:1.1em;">✅ ${item.realDate} (Doğru!)</span>`;
+            } else {
+                modalDate.innerHTML = `
+                    <div id="hidden-date-area">
+                        <span style="color:red;">❌ Yanlış Yer (${currentYear})</span><br>
+                        <button class="btn-ipucu" onclick="revealAnswerOnScreen('${item.realDate}', ${item.id})">Cevabı Gör (-10 Puan)</button>
+                    </div>
+                `;
+            }
+
+            let html = "";
+            if(item.details) item.details.forEach(d => html += `<li>${d}</li>`);
+            document.getElementById('modalDetailsList').innerHTML = html;
+            modal.classList.add('active');
+        }
+
+        window.revealAnswerOnScreen = function(realDateText, itemId) {
+            const area = document.getElementById('hidden-date-area');
+            if(area) {
+                area.innerHTML = `<span style="color:#d84315; font-weight:bold; font-size:1.1em;">Doğru Tarih: ${realDateText}</span>`;
+                
+                if (!lockedItems.has(itemId)) {
+                    updateScore(-10);
+                    lockedItems.add(itemId); 
+                    if (scoredItems.has(itemId)) {
+                        updateScore(-100);
+                        scoredItems.delete(itemId);
+                    }
+                }
+            }
+        }
+        
+        closeBtn.onclick = () => modal.classList.remove('active');
+        window.onclick = (e) => { if (e.target == modal) modal.classList.remove('active'); };
+
+        window.move = (p) => { 
+            const r = timeline.getWindow(); 
+            const i = r.end - r.start; 
+            timeline.setWindow({ start: r.start.valueOf() + (i * p), end: r.end.valueOf() + (i * p), animation: { duration: 300 } }); 
+        }
+        window.zoom = (p) => { 
+            const r = timeline.getWindow(); 
+            const i = r.end - r.start; 
+            const center = r.start.valueOf() + (i / 2);
+            const newI = i * (1 + p);
+            timeline.setWindow({ start: center - (newI / 2), end: center + (newI / 2), animation: { duration: 300 } }); 
+        }
+        window.fitAll = () => timeline.fit({ animation: { duration: 500 } });
+
+    </script>
+</body>
+</html>

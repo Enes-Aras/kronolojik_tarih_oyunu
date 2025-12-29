@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tarih Zaman Yolculuğu - Ana Menü</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- ORTAK TEMA (Önceki sayfa ile aynı) --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: #f4e4bc; 
+            background-image: url("https://www.transparenttextures.com/patterns/aged-paper.png");
+            font-family: 'Crimson Text', serif;
+            color: #2c1e12;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* --- BAŞLIK ALANI --- */
+        .hero-section {
+            text-align: center;
+            margin-bottom: 50px;
+            border-bottom: 3px double #8b4513;
+            padding-bottom: 30px;
+            width: 80%;
+            max-width: 800px;
+        }
+
+        h1 {
+            font-family: 'Cinzel', serif;
+            color: #632a0d;
+            font-size: 3.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        p.subtitle {
+            font-size: 1.5rem;
+            font-style: italic;
+            color: #5d4037;
+        }
+
+        /* --- SEÇİM KARTLARI (MENÜ) --- */
+        .menu-container {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .history-card { /* a ya verilek sınıf babag*/
+            background: #fff8e1;
+            width: 300px;
+            height: 400px;
+            border: 4px double #8b4513;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none; /* Link çizgisini kaldır */
+            position: relative;
+            box-shadow: 5px 10px 20px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        /* Hover Efekti (Üzerine gelince) */
+        .history-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 10px 20px 30px rgba(0,0,0,0.3);
+            background: #ffffff;
+            border-color: #d84315;
+        }
+
+        /* Kart İçeriği */
+        .card-icon {
+            font-size: 4rem;
+            margin-top: 20px;
+            color: #5d4037;
+        }
+
+        .card-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1.8rem;
+            color: #3e2723;
+            text-align: center;
+            border-bottom: 1px solid #8b4513;
+            padding-bottom: 10px;
+            width: 100%;
+        }
+
+        .card-desc {
+            text-align: center;
+            color: #555;
+            font-size: 1.1rem;
+            line-height: 1.4;
+        }
+
+        .card-btn {
+            background: #5d4037;
+            color: #f4e4bc;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-family: 'Cinzel', serif;
+            font-weight: bold;
+            border: 1px solid #3e2723;
+            transition: 0.3s;
+        }
+
+        .history-card:hover .card-btn {
+            background: #d84315;
+            color: white;
+        }
+
+        /* Pasif (Gelecek) Kartlar İçin Stil */
+        .history-card.locked {
+            filter: grayscale(100%);
+            opacity: 0.7;
+            cursor: not-allowed;
+            pointer-events: none; /* Tıklanmaz */
+        }
+        
+        .history-card.locked::after {
+            content: "🔒 Yakında";
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%) rotate(-10deg);
+            font-size: 2rem;
+            font-weight: bold;
+            color: #333;
+            border: 3px solid #333;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.8);
+            z-index: 10;
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2.5rem; }
+            .history-card { width: 100%; max-width: 350px; height: auto; padding: 30px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero-section">
+        <h1>TARİH KÜTÜPHANESİ</h1>
+        <p class="subtitle">"Geçmişini bilmeyen, geleceğini kuramaz."</p>
+        <p style="margin-top: 20px; font-weight: bold; color: #8b4513;">
+            Hangi dönemi keşfetmek istersiniz?
+        </p>
+    </div>
+
+    <div class="menu-container">
+
+        <a href="osmanli.html" class="history-card">
+            <div class="card-icon">🏛️</div>
+            <h2 class="card-title">Osmanlı Tarihi</h2>
+            <p class="card-desc">
+                1299'dan 1922'ye uzanan 600 yıllık imparatorluk serüveni.
+                <br><br>
+                <em>Kuruluş, Yükseliş ve Çöküş.</em>
+            </p>
+            <div class="card-btn">Zaman Çizelgesini Aç ➡️</div>
+        </a>
+
+       
+            <a href="roma.html" class="history-card">
+            <div class="card-icon">🦅</div>
+            <h2 class="card-title">Roma Tarihi</h2>
+            <p class="card-desc">
+                Senatolar, Sezarlar ve Gladyatörler. Antik dünyanın en büyük gücü.
+            </p>          
+            <div class="card-btn">Zaman Çizelgesini Aç ➡️</div>
+            </a>
+
+        <a href="selcuklu.html" class="history-card">
+            <div class="card-icon">⚔️</div>
+            <h2 class="card-title">Selçuklu Tarihi</h2>
+            <p class="card-desc">
+                Malazgirt'ten Anadolu'nun kapılarına. Türk tarihinin dönüm noktası.
+            </p>
+            <div class="card-btn">Zaman Çizelgesini Aç ➡️</div>
+        </a>
+
+    </div>
+
+    <footer style="margin-top: 50px; color: #8b4513; opacity: 0.7; font-size: 0.9rem;">
+        &copy; 2025 Etkileşimli Tarih Projesi
+    </footer>
+
+</body>
+</html>
